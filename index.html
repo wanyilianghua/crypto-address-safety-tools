@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Address Safety Tools — poisoning checker & address validator</title>
+<meta name="description" content="Free, open-source, 100% in-browser tools to check crypto wallet addresses: spot address-poisoning look-alike addresses, and validate TRON / Ethereum / BNB Chain address format. No data is uploaded.">
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#2a2f3a;--fg:#e8eaed;--mut:#9aa3b2;--acc:#4ea1ff;--ok:#1f6f43;--okbg:#10251a;--warn:#7a5a12;--warnbg:#2a2110;--bad:#7a2020;--badbg:#2a1212;--diff:#ff5d5d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 64px}
+  header h1{font-size:26px;margin:0 0 6px}
+  header p.lead{color:var(--mut);margin:0 0 4px}
+  .lang{margin:10px 0 24px}
+  .lang button{background:none;border:1px solid var(--line);color:var(--mut);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:14px;margin-right:8px}
+  .lang button.on{color:var(--fg);border-color:var(--acc)}
+  .tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+  .tool h2{margin:0 0 6px;font-size:19px}
+  .tool .intro{color:var(--mut);font-size:14.5px;margin:0 0 16px}
+  label{display:block;font-size:13.5px;color:var(--mut);margin:12px 0 5px}
+  textarea,input{width:100%;background:#0c0e12;border:1px solid var(--line);border-radius:9px;color:var(--fg);padding:11px 12px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+  textarea{min-height:58px;resize:vertical}
+  .btn{display:inline-block;margin-top:14px;background:var(--acc);color:#04121f;border:none;border-radius:9px;padding:10px 20px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{filter:brightness(1.08)}
+  .tres{display:none;margin-top:16px;padding:13px 15px;border-radius:9px;font-size:14.5px;border:1px solid var(--line)}
+  .tres.ok{background:var(--okbg);border-color:var(--ok)}
+  .tres.warn{background:var(--warnbg);border-color:var(--warn)}
+  .tres.bad{background:var(--badbg);border-color:var(--bad)}
+  .tres p{margin:8px 0 0}
+  .tcmp{margin-top:12px;display:grid;gap:8px}
+  .tcmp code{display:block;background:#0c0e12;border:1px solid var(--line);border-radius:7px;padding:9px 11px;font-size:13px;word-break:break-all}
+  .tdiff{color:var(--diff);font-weight:700}
+  .tips{margin:16px 0 0;font-size:13.5px;color:var(--mut)}
+  .tips h3{font-size:14.5px;color:var(--fg);margin:14px 0 6px}
+  .tips ul{margin:0;padding-left:20px}
+  .tips li{margin:4px 0}
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px}
+  footer a{color:var(--acc)}
+  [data-lang]{display:none}
+  .l-en [data-lang="en"],.l-zh [data-lang="zh"]{display:block}
+  .l-en span[data-lang="en"],.l-zh span[data-lang="zh"]{display:inline}
+</style>
+</head>
+<body class="l-en">
+<div class="wrap">
+  <header>
+    <h1>🛡️ Crypto Address Safety Tools</h1>
+    <p class="lead" data-lang="en">Free, open-source tools to check a crypto wallet address before you send. Everything runs in your browser — nothing is uploaded.</p>
+    <p class="lead" data-lang="zh">免费、开源的小工具，转账前先检查一下钱包地址。全部在你自己的浏览器里运行，什么都不上传。</p>
+    <div class="lang">
+      <button type="button" class="on" data-set="en">English</button>
+      <button type="button" data-set="zh">中文</button>
+    </div>
+  </header>
+
+  <!-- Tool 1: poisoning checker -->
+  <section class="tool">
+    <h2 data-lang="en">Address poisoning checker</h2>
+    <h2 data-lang="zh">地址投毒检查</h2>
+    <p class="intro" data-lang="en">Scammers create a fake address that starts and ends the same as one you use, differing only in the middle, then send a zero-value transfer so it lands in your history. Next time you copy from history, the money goes to them. Paste the <b>address you're about to pay</b> and an <b>address you've verified</b> — this tells you instantly if they're the same, and highlights every differing character in red.</p>
+    <p class="intro" data-lang="zh">骗子会生成一个开头和结尾都跟你常用地址一样、只有中间不同的假地址，再往你的钱包转一笔零金额，让它混进交易记录。你下次从记录里复制，钱就转给了骗子。把你<b>要转账的地址</b>和<b>你确认过的正确地址</b>分别粘贴进来，马上告诉你是不是同一个，不同的字会标红。</p>
+    <label data-lang="en" for="t-a-en">Address you're about to pay (copied from history or chat)</label>
+    <label data-lang="zh" for="t-a">要转账的地址（从交易记录或聊天里复制来的）</label>
+    <textarea id="t-a" spellcheck="false" autocomplete="off"></textarea>
+    <label data-lang="en">Address you've verified (from their receive page or your address book)</label>
+    <label data-lang="zh">你确认过的正确地址（从收款方的收款页或通讯录取）</label>
+    <textarea id="t-b" spellcheck="false" autocomplete="off"></textarea>
+    <button type="button" class="btn" id="t-poison-btn"><span data-lang="en">Compare</span><span data-lang="zh">开始比对</span></button>
+    <div class="tres" role="status" aria-live="polite"></div>
+    <div class="tips">
+      <div data-lang="en">
+        <h3>How to avoid address poisoning</h3>
+        <ul>
+          <li>Never copy an address from your transaction history. Take it from the recipient's receive page, your own address book, or a whitelist every time.</li>
+          <li>After pasting, check the whole address segment by segment — the middle part matters most.</li>
+          <li>A zero-value or tiny incoming transfer that suddenly appears is almost always poisoning. Don't touch that address.</li>
+          <li>Send a small test first for large transfers — but note the fake address can land in your history afterward, so still take the real address from a trusted source.</li>
+        </ul>
+      </div>
+      <div data-lang="zh">
+        <h3>怎么防地址投毒</h3>
+        <ul>
+          <li>不要从交易记录里复制地址，每次都从对方的收款页、你自己的通讯录或白名单里取。</li>
+          <li>粘贴后把整个地址逐段核对一遍，中间那段最重要。</li>
+          <li>交易记录里突然出现的零金额、极小金额转入，基本都是投毒，别碰那个地址。</li>
+          <li>大额转账先小额试一笔，但要注意：试完之后假地址也可能混进记录，大额那笔仍要从正确来源取地址。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tool 2: validator -->
+  <section class="tool">
+    <h2 data-lang="en">Wallet address validator</h2>
+    <h2 data-lang="zh">钱包地址校验</h2>
+    <p class="intro" data-lang="en">Paste a receiving address and this tells you which chain it's on and whether the format is correct. TRON addresses carry a checksum, so a mistyped or missing character is caught.</p>
+    <p class="intro" data-lang="zh">转账前把收款地址粘贴进来，马上告诉你它是哪条链的地址、格式对不对。波场地址自带校验码，抄错、少抄一位都能查出来。</p>
+    <label data-lang="en">Wallet address</label>
+    <label data-lang="zh">钱包地址</label>
+    <input id="t-addr" spellcheck="false" autocomplete="off">
+    <button type="button" class="btn" id="t-check-btn"><span data-lang="en">Check address</span><span data-lang="zh">检查地址</span></button>
+    <div class="tres" role="status" aria-live="polite"></div>
+    <div class="tips">
+      <div data-lang="en">
+        <h3>Quick tips</h3>
+        <ul>
+          <li>Starts with T, 34 characters: a TRON address. To receive USDT, choose the TRC20 network.</li>
+          <li>Starts with 0x, 42 characters: an Ethereum or BNB Chain address. To receive USDT, choose ERC20 or BEP20.</li>
+          <li>A valid format doesn't prove the address is the right person's. Compare it with a confirmed address using the poisoning checker above.</li>
+        </ul>
+      </div>
+      <div data-lang="zh">
+        <h3>小提示</h3>
+        <ul>
+          <li>T 开头、34 位：波场地址，收 USDT 要选 TRC20 网络。</li>
+          <li>0x 开头、42 位：以太坊或币安链地址，收 USDT 要选 ERC20 或 BEP20 网络。</li>
+          <li>格式正确不代表地址就是对方的，最好再用上面的地址投毒检查和你确认过的地址比对一次。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p data-lang="en">100% client-side · no tracking · no data leaves your browser. Open source under the MIT License.</p>
+    <p data-lang="zh">完全在本地运行 · 无追踪 · 任何数据都不会离开你的浏览器。基于 MIT 许可证开源。</p>
+    <p data-lang="en">Made by <a href="https://www.hexlucky.com" target="_blank" rel="noopener">hexlucky.com</a> — TRON / Ethereum / BNB Chain vanity &amp; custom wallet addresses.</p>
+    <p data-lang="zh">作者 <a href="https://www.hexlucky.com" target="_blank" rel="noopener">玄鸿福址 hexlucky.com</a> — 波场 / 以太坊 / 币安链靓号、定制钱包地址。</p>
+  </footer>
+</div>
+
+<script>
+  window.HLA_TOOL = { xs: {
+    'address-poisoning-check': {
+      empty:  { en: 'Please paste both addresses.', zh: '请把两个地址都粘贴进来。' },
+      same:   { en: '✅ The two addresses are identical — you can proceed. It is still worth glancing over the full address before sending.', zh: '✅ 两个地址完全一样，可以放心。转账前仍建议看一眼完整地址。' },
+      poison: { en: '⚠️ Warning: these two addresses share the first {p} and last {s} characters but differ in the middle — they are two different addresses. This is exactly how address poisoning works. Make sure you are sending to the one you verified; if unsure, do not send.', zh: '⚠️ 注意：这两个地址开头 {p} 位、结尾 {s} 位一样，但中间不一样，是两个不同的地址。地址投毒就是利用这种「长得像」——请确认你要转的就是你核实过的那一个，不确定就先别转。' },
+      diff:   { en: 'These are two completely different addresses, with no matching start or end. Make sure you know which one to pay.', zh: '这两个是完全不同的地址，首尾也不相似。请确认你要转的是哪一个。' },
+      chain:  { en: 'Note: these two addresses are on different chains (one TRON, one Ethereum / BNB Chain).', zh: '注意：这两个地址不是同一条链（一个是波场，一个是以太坊/币安链）。' }
+    },
+    'address-checker': {
+      empty:    { en: 'Please paste an address first.', zh: '请先粘贴一个地址。' },
+      tron_ok:  { en: '✅ This is a valid TRON address. It can receive TRX and TRC20 USDT.', zh: '✅ 这是一个有效的波场（TRON）地址，可以收 TRX 和 TRC20 USDT。' },
+      tron_bad: { en: '❌ Checksum failed: this TRON address has a wrong or missing character. Do not send to it.', zh: '❌ 校验不通过：这个波场地址有字写错或抄漏了，不要往这里转账。' },
+      eth_ok:   { en: '✅ Valid format: an Ethereum / BNB Chain (0x) address. The same address works on both chains.', zh: '✅ 格式正确：这是以太坊 / 币安链（0x 开头）地址，同一个地址在两条链上都能用。' },
+      eth_note: { en: '(This tool only checks the format of Ethereum addresses; mixed-case checksum is not verified here.)', zh: '（这个工具只检查以太坊地址的格式，大小写混合的校验没有在这里做。）' },
+      bad:      { en: '❌ This does not look like a TRON or Ethereum / BNB Chain address. TRON is T + 34 chars; Ethereum / BNB Chain is 0x + 40 chars.', zh: '❌ 看起来不是波场或以太坊/币安链地址。波场地址是 T 开头 34 位，以太坊/币安链地址是 0x 开头加 40 位。' }
+    }
+  } };
+  // pick the language strings for the active language, re-run on switch
+  (function () {
+    var body = document.body, S = window.HLA_TOOL.xs, cur = 'en';
+    function flat(lang) {
+      var out = {}; for (var t in S) { out[t] = {}; for (var k in S[t]) out[t][k] = S[t][k][lang]; } return out;
+    }
+    function setLang(lang) {
+      cur = lang; body.className = 'l-' + lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      window.HLA_TOOL.xs = flatHold[lang];
+      document.querySelectorAll('.lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.set === lang); });
+      document.querySelectorAll('.tres').forEach(function (r) { r.style.display = 'none'; });
+    }
+    var flatHold = { en: flat('en'), zh: flat('zh') };
+    window.HLA_TOOL.xs = flatHold.en;
+    document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { setLang(b.dataset.set); }; });
+  })();
+</script>
+<script src="tools.js"></script>
+</body>
+</html>
